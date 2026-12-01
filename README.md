@@ -287,9 +287,9 @@ Digest pinning stops surprise pulls; it does **not** stop known CVEs in the pinn
 |----------|--------------|-----------|---------|
 | Envoy / OTel Collector images | `terraform/modules/api-gateway/variables.tf` (`@sha256:…`, validation rejects unpinned overrides) | Platform maintainers (PR) | Monthly, and within 7 days of a relevant CVE advisory |
 | Floci emulator image | `scripts/test-floci.sh` (`FLOCI_IMAGE`, digest) | Platform maintainers | When bumping the Floci apply job or on Floci security notes |
-| Third-party GitHub Actions | `.github/workflows/*.yml` (`@<40-char-sha> # tag`) | Dependabot (`github-actions` in `.github/dependabot.yml`) + human review | Weekly Dependabot, 7-day cooldown on version updates (pending owner confirmation); merge after CI green |
+| Third-party GitHub Actions | `.github/workflows/*.yml` (`@<40-char-sha> # tag`) | Dependabot (`github-actions` in `.github/dependabot.yml`) + human review | Weekly Dependabot, 7-day cooldown on version updates (confirmed 2026-12-01, see `DECISIONS.md`); merge after CI green |
 
-`.github/dependabot.yml` also watches the Terraform providers in `terraform/modules/api-gateway` and `examples/api-gateway`. It has no entry for `vendor-trust` or its example.
+`.github/dependabot.yml` also watches the Terraform providers in `terraform/modules/api-gateway`, `examples/api-gateway`, `terraform/modules/vendor-trust` and `examples/vendor-trust`, each with the same 7-day cooldown. `scripts/test-dependabot-config.sh` fails if one of these entries is missing or loses the cooldown.
 
 **How to bump a container digest:** pull the intended tag, record `RepoDigest` / `sha256:…`, update the default in `variables.tf` (keep a readable tag prefix), run `terraform test` / module validate, open a PR. Do not “unpin to latest” to pick up patches.
 

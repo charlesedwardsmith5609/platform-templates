@@ -2,7 +2,8 @@
 # Checks that every Dependabot update entry has a 7-day cooldown (default-days only for
 # github-actions and terraform, which take no semver-* keys per the GitHub docs read 2026-11-21).
 # Usage: bash scripts/test-dependabot-config.sh [path]   (default .github/dependabot.yml)
-# With no path it also runs three fixture cases to prove the checker can fail.
+# With no path it also runs fixture cases to prove the checker can fail, and requires the repository
+# file to cover every directory in REQUIRED_DIRS (the Terraform roots that declare provider constraints).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -25,6 +26,17 @@ check_file() {
     /^[[:space:]]*(schedule|directory|open-pull-requests-limit):/ { incool = 0 }
     END { finish(); if (n < 3) { printf "only %d entries found, expected at least 3\n", n; bad = 1 } exit bad }
   ' "$1"
+}
+
+REQUIRED_DIRS=(/terraform/modules/api-gateway /examples/api-gateway /terraform/modules/vendor-trust /examples/vendor-trust)
+
+# missing_dirs FILE: print each REQUIRED_DIRS entry that has no `directory:` line in FILE.
+missing_dirs() {
+  local d rc=0
+  for d in "${REQUIRED_DIRS[@]}"; do
+    grep -Eq "^[[:space:]]*directory:[[:space:]]*[\"']?${d}[\"']?[[:space:]]*$" "$1" || { echo "no dependabot entry for directory ${d}"; rc=1; }
+  done
+  return "$rc"
 }
 
 if [[ $# -ge 1 ]]; then
@@ -54,6 +66,11 @@ expect "entry without cooldown fails" 1 "$tmp/missing.yml"
 expect "terraform entry with semver key fails" 1 "$tmp/semver.yml"
 expect "fewer than three entries fails" 1 "$tmp/short.yml"
 expect "repository .github/dependabot.yml passes" 0 "${ROOT}/.github/dependabot.yml"
+
+if missing_dirs "${ROOT}/.github/dependabot.yml"; then echo "PASS repository covers vendor-trust and the other Terraform roots"
+else echo "FAIL repository .github/dependabot.yml lacks a required directory" >&2; fails=$((fails + 1)); fi
+if missing_dirs "$tmp/good.yml" >/dev/null; then echo "FAIL fixture without required directories should be rejected" >&2; fails=$((fails + 1))
+else echo "PASS file without required directories is rejected"; fi
 
 if [[ "$fails" -gt 0 ]]; then echo "dependabot config: ${fails} failed" >&2; exit 1; fi
 echo "dependabot config: all passed"
