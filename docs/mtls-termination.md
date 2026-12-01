@@ -1,6 +1,6 @@
 # Where TLS and client authentication end for the gateway
 
-Status: design note, docs only. No Terraform changed. Written 2026-11-21 as part of the 2026-11-20 pass; the choice between the options is left to the owner (see Open question).
+Status: design note, docs only. No Terraform changed. Written 2026-11-21 as part of the 2026-11-20 pass; decision recorded 2026-12-01: mTLS termination is out of scope for this repo, and this page stays as a reference note (see `DECISIONS.md`).
 
 ## Current state: the module configures no mTLS
 

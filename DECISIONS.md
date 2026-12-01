@@ -88,3 +88,10 @@ Options: no cooldown; `default-days: 7` on all three entries in `.github/dependa
 Choice: `cooldown: default-days: 7` on the `github-actions` entry and both `terraform` entries. No `semver-*` keys: this note does not rely on them for these ecosystems, and the docs table read on 2026-11-21 could not be parsed to confirm them. The GitHub docs read the same day say the option applies to version updates only, not security updates, and state that Dependabot applies a default cooldown of 3 days when none is set (that default is new relative to the plan; 7 days extends it). Days are 1 to 90.
 
 Why: Waiting lets the ecosystem flag a bad release before it lands in a pull request. Cost: version bumps arrive up to a week later; security updates are not delayed. Implemented on the owner's stated default while the owner was unavailable; the owner should confirm or revert. `scripts/test-dependabot-config.sh` fails if an entry loses the cooldown.
+
+## 2026-12-01: Owner decisions recorded
+
+- **api-gateway tags: declined.** The module does not require `team`, `service`, or `env` tags. This keeps the 2026-11-13 decision ("Cost tags are required on the vendor role only"). The tag report in `plans/step-6.md` is marked declined; none of its "If approved" items are built.
+- **mTLS termination: out of scope.** This repo does not add TLS or client-certificate termination to the gateway. `docs/mtls-termination.md` stays as a reference note only.
+- **Dependabot cooldown: confirmed.** The 7-day `cooldown: default-days: 7` from 2026-11-20 is confirmed by the owner. It now also covers the new `terraform/modules/vendor-trust` and `examples/vendor-trust` entries, and `scripts/test-dependabot-config.sh` requires those directories.
+- **Broad managed IAM policies in `additional_iam_policy_arns`: no change now.** Revisit only when a real use case appears.

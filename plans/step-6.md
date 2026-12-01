@@ -2,7 +2,7 @@
 
 Branch: `improve/tldr-2026-11-17`, stacked on `improve/tldr-2026-11-16` (plan commit for step 5).
 
-Status: report only. The item says do not change behavior without owner approval. Under the
+Status: declined on 2026-12-01 (api-gateway will not require team/service/env tags; see DECISIONS.md). Originally: report only. The item says do not change behavior without owner approval. Under the
 unattended policy nothing in the "If approved" list below is built in this pass. The only file
 this step writes is this plan.
 
